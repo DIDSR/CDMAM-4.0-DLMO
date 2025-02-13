@@ -67,7 +67,6 @@ summarized as shown in the graph below.
 For FDA regulatory submissions we ask the vendors to conduct three such
 tests with varied thicknesses of added PMMA (20, 40 and 50 mm) simulating
 different effective breast thicknesses for predicate and subject devices.
-
 Summary report with the results from three PMMA thickness experiments
 combined together may look like this
 
