@@ -79,7 +79,7 @@ python3 plot_pc_vs_nroi_all.py -f <cv_results_pmma_20mm.txt cv_results_pmma_40mm
 ```
 
 # Installation
-Package requirements:
+DL package requirements:
 
 * Keras 2.15.0/TensorFlow 2.15.0 `pip install tensorflow[and-cuda]==2.15.*`
 * Classification models Zoo `pip install image-classifiers==0.2.2`
