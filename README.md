@@ -62,14 +62,14 @@ DBT device performance (4-AFC PC score with SEM error bars) as a
 function of number of images used in cross-validation will be
 summarized as shown in the graph below.
 
-<img src="images/results_plot.png" alt="Alt Text" style="width:85%;">
+<img src="images/cv_results.png" alt="Alt Text" style="width:85%;">
 
 For FDA regulatory submissions we ask the vendors to conduct three such
 tests with varied thicknesses of added PMMA (20, 40 and 50 mm) simulating
 different breast thickness for predicate and subject devices.
 
-Sample report plot with the results from three PMMA thickness experiments
-combined is shown here
+Summary report with the results from three PMMA thickness experiments
+combined together may look like this
 
 <img src="images/cv_results_combined_1008rois.png" alt="Alt Text" style="width:85%;">
 
