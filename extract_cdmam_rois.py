@@ -13,11 +13,11 @@ from detect_blobs import cdmam_grid_corners
 from sklearn.preprocessing import MinMaxScaler
 from termcolor import colored
 
-#----- base filename for ROIs
+#----- user: edit the base filename for ROIs
 
-base_str= 'hlgc_60mm_test'
+base_str= 'systemA_50mm_test'
 
-#----- systematic offsets to ROI center coordinates (add if needed)
+#----- user: systematic offsets to ROI center coordinates (add if needed)
 
 roi_ctr_off_hor= 0  # 3  # shift ROI centers left by 3 pixels
 roi_ctr_off_ver= 2  # 1  # shift ROI centers up by 1 pixel
@@ -61,7 +61,7 @@ def generate_random_string(length= 7):
     
     return random_string
 
-#----- v6: added 56 Au-signals diameter and thickness info in ROI names
+#----- added 56 Au-signals diameter and thickness info in ROI names
 
 DIA= np.array([2.00, 1.70, 1.40, 1.20, 1.00, 0.88, 0.77, 0.66, 0.57, 0.50, 0.42, 0.35, 0.30, 0.25])  # circular signal diameter, mm
 THK= np.array([[0.078, 0.087, 0.094, 0.103],  # circular signal thickness, um
@@ -82,7 +82,7 @@ THK= np.array([[0.078, 0.087, 0.094, 0.103],  # circular signal thickness, um
 def my_function():
     
     args= parse_arguments()    
-    #print(colored(f'detcd blobs: {len(good_blobs)}', 'red'))
+    # print(colored(f'detcd blobs: {len(good_blobs)}', 'red'))
     
     print(colored('--------------------------------------------------------------------------------------------------', 'blue'))
     
@@ -179,7 +179,7 @@ def my_function():
         gp= sq/2                     # gap between blocks, px
         siz_hlf= int(round(sq)/2)-4  # ROI (with CDMAM cell) half size
         
-        #print(sq)
+        # print(sq)
         
         #----- localize 40 ROIs in block "0.50-2.00"
         
@@ -237,13 +237,8 @@ def my_function():
                     roi[siz_hlf, :]= 0; roi[:, siz_hlf]= 0                      # draw 0-value lines separating quadrants
                     roi= np.int16(roi)
                     
-                    # fname_out= 'roi_blk2.00_'+dcm_id+'_'+str(ctr+1).zfill(3)+'_q'+str(gt[ctr])+'.png'                
-                    # fname_out= 'roi_'+dcm_id+'_'+'{:.3f}'.format(dia)+'_'+'{:.3f}'.format(thk)+'_q'+str(gt[ctr])+'.tif'
                     fname_out= 'roi_'+dcm_id+'_'+'{:.3f}'.format(dia)+'_'+'{:.3f}'.format(thk)+'_q'+str(gt[ctr])+'.png'
-                    
-                    #cv2.imwrite(fname_out, roi)
                     imageio.imwrite(fname_out, roi)
-                    # tiff.imwrite(fname_out, roi_scl, dtype= roi_scl.dtype)
                     
                     ctr+= 1
                     
@@ -292,13 +287,8 @@ def my_function():
                     roi[siz_hlf, :]= 0; roi[:, siz_hlf]= 0                      # draw 0-value lines separating quadrants
                     roi= np.int16(roi)
                     
-                    # fname_out= 'roi_blk0.50_'+dcm_id+'_'+str(ctr+1).zfill(3)+'_q'+str(gt[ctr])+'.png'                
-                    # fname_out= 'roi_'+dcm_id+'_'+'{:.3f}'.format(dia)+'_'+'{:.3f}'.format(thk)+'_q'+str(gt[ctr])+'.tif'
                     fname_out= 'roi_'+dcm_id+'_'+'{:.3f}'.format(dia)+'_'+'{:.3f}'.format(thk)+'_q'+str(gt[ctr])+'.png'
-                    
-                    # cv2.imwrite(fname_out, roi)
                     imageio.imwrite(fname_out, roi)
-                    # tiff.imwrite(fname_out, roi_scl, dtype= roi_scl.dtype)
                     
                     ctr+= 1
                     
