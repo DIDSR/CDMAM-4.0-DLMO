@@ -4,17 +4,17 @@ A series of DICOM DBT reconstruction volumes of the [CDMAM 4.0 + CIRS (Sun Nucle
 # ROI extraction
 Assuming that imaging  data has been collected (18 DBT scans of the CDMAM assembly per given PMMA thickness) the user can proceed with generating image crops for cross-validation. To run the ROI extraction script in **manual** mode (with CDMAM 4.0 grid outer vertex (*x,y*)-coordinates as determined visually in ImageJ) use:
 ```bash
-python3 extract_cdmam_rois.py -ctr_slc 24 <path_to_dicom_files> -m "(x_A, y_A, x_B, y_B, x_C, y_C, x_D, y_D)"
+python3 extract_cdmam_rois.py -ctr_slc 21 <path_to_dicom_files> -m "(x_A, y_A, x_B, y_B, x_C, y_C, x_D, y_D)"
 ```
 where `ctr_slc` is the DBT plane in focus with numbering starting from one [i.e. same as in ImageJ viewer], `(x_A, y_A, x_B, y_B, x_C, y_C, x_D, y_D)` are the CDMAM 4.0 grid outer rectangle corner coordinates in pixels as highlighted (red dots) in the diagram below.
 
 <img src="images/cdmam_corner_markings.png" alt="Alt Text" style="width:45%;">
 
-This method can be used if data collection (for given PMMA thickness ) was done with CDMAM phantom position *unchanged* between DBT scans. [Sample dataset](https://plaque.twinbrook.org/index.php/s/ssb8YS4NzC6LWMt) DICOM files for testing this mode can be used with `"(396, 493, 1713, 499, 388, 2345, 1705, 2352)"` set of corner coordinates.
+This method can be used if data collection (for given PMMA thickness ) was done with CDMAM phantom position *unchanged* between DBT scans. [Sample dataset (2 DICOM files)](https://plaque.twinbrook.org/index.php/s/ssb8YS4NzC6LWMt) for testing this mode can be used with ctr_slc= 21 and `"(619, 383, 1857, 388, 613, 2122, 1850, 2126)"`. Running extraction code with the parameters above will generate 112 ROIs with well visible contrast details.
 
 If the CDMAM position was accidently altered between scans the user has an option to either apply the script in manual mode, providing new (A, B, C, D) coordinates of the CDMAM grid corners for each scan when position was changed, or run the script in **automatic** mode, in which the computer vision (CV2) `SimpleBlobDetector` algorithm will need to be tuned to find the fiducial markers in the CDMAM image. This process is explained in the ROI extraction manual [PDF](https://plaque.twinbrook.org/index.php/s/ABCD). Note that in this mode the main script uses `detect_blobs.py` module which should be located in the same folder as `extract_cdmam_rois.py`. To run the ROI extraction script in automatic mode use:
 ```bash
-python3 extract_cdmam_rois.py -ctr_slc 24 <path_to_dicom_files> -a
+python3 extract_cdmam_rois.py -ctr_slc 21 <path_to_dicom_files> -a
 ```
 We recommend to always visually inspect extracted ROI crops in ImageJ by loading all `roi_*.png` files into ImageJ `File -> ImageSequence` stack before proceeding with cross-validation. Good quality patches may have some CDMAM 4.0 cell-separating lines visible at the squares borders, but no more than a few (2-4) pixels deep into an ROI. No symbols or characters in the CDMAM should be present in the ROIs. Square ROIs have two zero-valued lines drawn by the software to separate them into four qudrants. The central CDMAM detail (signal) should be approximately at the intersection of these lines, while the eccentrtic detail should be approximately in the center of one of the four quadrants. Note that the presence of a non-uniform background may make some lower-contrast details difficult to see with the human eye. Examples of acceptable and unacceptable ROI crops are shown below
 
