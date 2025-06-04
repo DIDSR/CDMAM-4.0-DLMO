@@ -5,22 +5,25 @@ import glob
 import random
 from   datetime import datetime
 
-#----- output filename (edit to reflect what was measured)
-
 now= datetime.now()
 formatted_date_time= now.strftime('%Y-%m-%d_%H-%M-%S')
-f_res_name= f"cv_results_{formatted_date_time}_test.txt"
 
-n_rmv= 200  # 688  # number of random images to remove from CV dataset
-n_inc= 200  # 500  # by how much to increment n_rmv in subsequent CV runs
+#----- output filename (**edit to reflect what was measured**)
+
+f_res_name= f"cv_results_{formatted_date_time}_current_system.txt"
+
+n_rmv= 200  # number of random images to remove from CV dataset
+n_inc= 200  # by how much to increment n_rmv in subsequent CV runs
 n_pts= 3    # number of data points to evaluate DL-model performance vs. #ROIs in CV
 n_avg= 4    # number of times to repeat CV for given #ROIs
+
+#----- parse paths to the baseline model and testing dataset from CL arguments
 
 def parse_arguments():
     
     parser= argparse.ArgumentParser(description= "Cross-validation runs to compute PC scores.")
-    parser.add_argument("-m", "--model", required= True, help= "Path to the baseline model (e.g., <cdmam_fda+advamed.keras>).")
-    parser.add_argument("-d", "--dpath", required= True, help= "Path to the test dataset (e.g., </home/makeev/cdmam_dlmo/data>).")
+    parser.add_argument("-m", "--model", required= True, help= "Path to the baseline model (e.g., <cdmam_baseline_fda_advamed.ckpt>).")
+    parser.add_argument("-d", "--dpath", required= True, help= "Path to the test dataset (e.g., </home/cdmam_dlmo/test_data>).")
     
     return parser.parse_args()
 
@@ -51,7 +54,7 @@ def mv_nfiles(fpath, n):
         os.system(cmd)
         
         ctr+= 1
-
+        
 #----- parse command line arguments
 
 args= parse_arguments()
@@ -65,8 +68,11 @@ fpath= args.dpath  # path to test dataset
 # f_res.write('CV using '+str(N)+' ROIs\n')
 # f_res.close()
 
+# cmd= 'python3 test__cdmam_model_oct.py '+fpath+' a '+f_res_name+' '+mname
+# os.system(cmd)
+
 for i in range(n_avg):  # repeat n_avg times to smooth out effect of random draw
-        
+    
     if i== 0:
         
         N= len(glob.glob(fpath+'/*.png'))  # roi_*.png
@@ -74,7 +80,7 @@ for i in range(n_avg):  # repeat n_avg times to smooth out effect of random draw
         f_res.write('CV using '+str(N)+' ROIs\n')
         f_res.close()
         
-    cmd= 'python3 finetune_cdmam_model.py '+fpath+' a '+f_res_name+' '+mname
+    cmd= 'python3 finetune_cdmam_model_pl4.py '+fpath+' a '+f_res_name+' '+mname
     os.system(cmd)
 
 #----- (2) run CV with less data n_avg times
@@ -94,14 +100,14 @@ for j in range(n_pts):  # repeat n_pts times, e.g. if full set had 1000 ROIs, cr
             f_res.write('CV using '+str(N)+' ROIs\n')
             f_res.close()
             
-        cmd= 'python3 finetune_cdmam_model.py '+fpath+' a '+f_res_name+' '+mname
+        cmd= 'python3 finetune_cdmam_model_pl4.py '+fpath+' a '+f_res_name+' '+mname
         os.system(cmd)
         
         #----- move ROIs back from 'temp' folder
         
         cmd= 'mv '+fpath+'/temp/*.png '+fpath+'/.'
         os.system(cmd)
-            
+        
     n_rmv+= n_inc
     
 f_res.close()
