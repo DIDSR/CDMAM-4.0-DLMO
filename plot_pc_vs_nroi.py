@@ -6,24 +6,11 @@ import matplotlib._color_data as mcd
 import matplotlib.ticker as plticker
 from   matplotlib.lines import Line2D
 
+#----- user: edit plt.title('...') below [line 89] to reflect what was measured
+
 #----- set print options to suppress line breaks
 
 np.set_printoptions(threshold= np.inf, linewidth= np.inf)
-
-#fname= 'cv_results_2024-11-21_01-00-50.txt'
-#fname= 'cv_results_2024-11-20_19-06-27.txt'  # Siemens B.brilliant
-#fname= 'cv_results_2024-11-21_01-00-50.txt'  # Siemens Revelation
-#fname= 'cv_results_2024-11-22_15-32-11_no_holgc_test_holgc_new_br3d_6cm.txt'
-#fname= 'cv_results_2024-12-04_13-14-29_no_holgc_test_holgc_new_br3d_6cm_cyc_LR.txt'
-#fname= 'cv_results_2024-12-24_17-11-36_no_holgc_test_holgc_new_br3d_6cm_cyc_LR_stage1+stage2_frozen.txt'
-#fname= 'cv_results_2024-12-25_17-42-12_no_holgc_test_holgc_new_br3d_6cm_cyc_LR_stage1+stage2+stage3_frozen.txt'
-#fname= 'cv_results_2024-12-26_18-27-16_no_holgc_test_holgc_new_br3d_6cm_cyc_LR_first4_conv2_layers_frozen.txt'
-#fname= 'cv_results_2024-12-30_12-34-19_no_holgc_test_holgc_new_br3d_6cm_cyc_LR_all_layers_trainable.txt'
-#fname= 'cv_results_2025-01-03_19-58-51_no_holgc_test_holgc_new_br3d_6cm_cyc_LR_all_layers_trainable_18_random_dicoms.txt'
-#fname= 'cv_results_2025-01-06_14-05-05_no_holgc_test_holgc_new_br3d_6cm_cyc_LR_all_layers_trainable_18_random_dicoms_LR=1e-05.txt'
-#fname= 'cv_results_2025-01-07_14-12-16_no_holgc_test_holgc_new_br3d_6cm_cyc_LR_all_layers_trainable_18_random_dicoms_LR=1e-05_correl_noise_added.txt'
-#fname= 'cv_results_2025-01-10_16-41-51_no_holgc_test_holgc_new_br3d_6cm_cyc_LR_all_layers_test_manual_ex.txt'
-#fname= 'cv_results_2025-01-10_19-36-54_no_holgc_test_holgc_new_br3d_6cm_cyc_LR_all_layers_test_autmtc_ex.txt'
 
 def parse_arguments():
     
@@ -98,18 +85,11 @@ se3= np.round(np.std(pc_arr_spl[0])/np.sqrt(len(pc_arr_spl[0])), 3)
 pc_array= [pc0, pc1, pc2, pc3]
 sd_array= [se0, se1, se2, se3]
 
-#print(pc_array, sd_array)
-
 plt.errorbar(nt_array, pc_array, yerr= sd_array, fmt= 'o', fillstyle= 'none', color= mcd.CSS4_COLORS['red'], linewidth= 1.5, capsize= 3, label= '5 cm PMMA')  # ^ triangle marker
-#plt.title('Siemens Revelation: CDMAM + $\mathregular{swirl^{*}}$ + PMMA')
-#plt.title('Siemens B.brilliant: CDMAM+BR3D+50mm PMMA')
-plt.title('System \'A\': test with CDMAM+BR3D+50mm PMMA', color= 'blue')
+plt.title('System \'A\': CDMAM+BR3D+50mm PMMA', color= 'purple')
 plt.xlabel('#ROIs in 10-fold CV')
 plt.ylabel('PC$_{4-AFC}$')
-#plt.ylabel('PC')
-#plt.legend(loc= 'lower right', framealpha= 1.0)
 plt.ylim(0.0, 1.0)
-#plt.gca().yaxis.set_minor_locator(AutoMinorLocator(2))
 plt.grid(which= 'major', axis= 'y')
 
 #----- add minor grid lines to y-axis
@@ -131,25 +111,13 @@ $PC_{{N={nt_array[2]}}}$: {pc2:.3f}$\pm${se2:.3f}
 $PC_{{N={nt_array[3]}}}$: {pc3:.3f}$\pm${se3:.3f}
 """
 
-# txt1= f"$PC_{{N={nt_array[0]}}}$: {pc0}$\pm${se0}"
-# txt2= f"$PC_{{N={nt_array[1]}}}$: {pc1}$\pm${se1}"
-# txt3= f"$PC_{{N={nt_array[2]}}}$: {pc2}$\pm${se2}"
-# txt4= f"$PC_{{N={nt_array[3]}}}$: {pc3}$\pm${se3}"
-
-# textstr= """
-# $PC_{txt1}$=
-# PC_2= ...
-# PC_3= ...
-# PC_4= ...
-# """
-
 #----- add text box to plot
-props= dict(boxstyle= 'round', facecolor= 'wheat', alpha=0.5)
+
+props= dict(boxstyle= 'round', pad= 0.2, facecolor= 'white', alpha= 1.0, linewidth= 0.25)
 plt.text(0.95, 0.05, textstr, transform=plt.gca().transAxes, fontsize= 9, bbox= props, verticalalignment= 'bottom', horizontalalignment='right')
 
 #----- save plot into PDF
 
 plt.rcParams['figure.dpi']= 600
 plt.rcParams['savefig.dpi']= 600
-#plt.savefig('dlmo_test_hlgc_new_swirls_cyc_LR.png', bbox_inches= 'tight')
 plt.savefig(fname_out, bbox_inches= 'tight')
