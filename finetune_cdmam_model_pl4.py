@@ -7,7 +7,7 @@ import logging
 import cv2
 import glob
 import numpy as np
-import multiprocessing
+#import multiprocessing
 
 import torch
 import torch.nn as nn
