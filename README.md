@@ -83,6 +83,7 @@ DL package requirements:
 * Pytorch 2.6.0 `pip install torch torchvision`
 * Pytorch Lightning 2.5.1 `pip install pytorch-lightning`
 
+Other packages used: numpy, opencv-python, termcolor, imageio, tifffile, pydicom, tqdm, and matplotlib
+
 <!--`pip install tensorflow[and-cuda]==2.15.` -->
 <!--`pip install image-classifiers==0.2.2` -->
-
