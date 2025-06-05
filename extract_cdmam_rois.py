@@ -9,22 +9,24 @@ import numpy as np
 import cv2
 import argparse
 
-from detect_blobs import cdmam_grid_corners
-from sklearn.preprocessing import MinMaxScaler
+#from detect_blobs import cdmam_grid_corners
+#from sklearn.preprocessing import MinMaxScaler
 from termcolor import colored
 
 #----- user: edit the base filename for ROIs
 
-base_str= 'systemA_50mm_test'
+base_str= 'systemA_50mm_pmma_test'
 
 #----- user: systematic offsets to ROI center coordinates (add if needed)
 
 roi_ctr_off_hor= 0  # 3  # shift ROI centers left by 3 pixels
-roi_ctr_off_ver= 2  # 1  # shift ROI centers up by 1 pixel
+roi_ctr_off_ver= 0  # 1  # shift ROI centers up by 1 pixel
 
 #----- parse command line arguments
 
 def parse_arguments():
+    
+    #----- central slice as in ImageJ (e.g. counting from 1)
     
     parser= argparse.ArgumentParser(description="Process DICOM files and extract ROIs from specified regions.")
     parser.add_argument("-ctr_slc", type= int, required= True, help= "Central slice in the DBT volume to extract ROIs from.")
@@ -99,7 +101,7 @@ def my_function():
     
     print(colored('--------------------------------------------------------------------------------------------------', 'blue'))
     
-    ctr_slc= args.ctr_slc
+    ctr_slc= args.ctr_slc-1
     
     for fname in glob.glob(args.dicom_path+'/*.dcm'):
         
@@ -116,6 +118,8 @@ def my_function():
         #----- (1): use CV blob detection alg. to determine outer grid corner coordinates
         
         if args.a:
+            
+            from detect_blobs import cdmam_grid_corners
             
             #----- image min/max pixel values
             
@@ -177,7 +181,7 @@ def my_function():
             sq= AB/16  # square (cell) size, px
         
         gp= sq/2                     # gap between blocks, px
-        siz_hlf= int(round(sq)/2)-4  # ROI (with CDMAM cell) half size
+        siz_hlf= int(round(sq)/2)-3  # ROI (with CDMAM cell) half size
         
         # print(sq)
         
