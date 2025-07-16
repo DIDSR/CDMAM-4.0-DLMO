@@ -63,14 +63,6 @@ fpath= args.dpath  # path to test dataset
         
 #----- (1) run CV with all data n_avg times
 
-# N= len(glob.glob(fpath+'/roi_*.png'))
-# f_res= open(f_res_name, 'w')
-# f_res.write('CV using '+str(N)+' ROIs\n')
-# f_res.close()
-
-# cmd= 'python3 test__cdmam_model_oct.py '+fpath+' a '+f_res_name+' '+mname
-# os.system(cmd)
-
 for i in range(n_avg):  # repeat n_avg times to smooth out effect of random draw
     
     if i== 0:
