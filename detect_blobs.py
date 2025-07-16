@@ -9,7 +9,7 @@ def cdmam_grid_corners(img):
     #----- with the CDMAM square size for ROI extraction. Expected input
     #----- type - grayscale 0-255
     
-    image= img          # input: 0-255 grayscale image
+    image= img  # input: 0-255 grayscale image
     
     #----- CV2 blob detector parameters (may need adjustments for given images!)
     
