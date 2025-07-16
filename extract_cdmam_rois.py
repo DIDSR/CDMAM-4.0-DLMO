@@ -8,9 +8,6 @@ import pydicom
 import numpy as np
 import cv2
 import argparse
-
-#from detect_blobs import cdmam_grid_corners
-#from sklearn.preprocessing import MinMaxScaler
 from termcolor import colored
 
 #----- user: edit the base filename for ROIs
@@ -83,8 +80,7 @@ THK= np.array([[0.078, 0.087, 0.094, 0.103],  # circular signal thickness, um
 
 def my_function():
     
-    args= parse_arguments()    
-    # print(colored(f'detcd blobs: {len(good_blobs)}', 'red'))
+    args= parse_arguments()
     
     print(colored('--------------------------------------------------------------------------------------------------', 'blue'))
     
@@ -105,7 +101,8 @@ def my_function():
     
     for fname in glob.glob(args.dicom_path+'/*.dcm'):
         
-        # dcm_id= fname[-11:].split('.')[0]  # unique 7-character substring from DICOM filename for identification
+        #----- unique 7-character substring from DICOM filename for identification
+        
         dcm_id= base_str+'_'+generate_random_string()
         
         dcm=  pydicom.dcmread(fname)
@@ -136,12 +133,6 @@ def my_function():
             
             A, B, C, D, sq= cdmam_grid_corners(slc_byt)
             
-            # print(A)
-            # print(B)
-            # print(C)
-            # print(D)
-            # print(sq)
-            
         #----- (2): define CDMAM outer grid corner coordinates by hand (provided CDMAM position remained intact during scans)
         
         elif args.m:
@@ -149,14 +140,7 @@ def my_function():
             A= (args.coords[0], args.coords[1])  # A             B
             B= (args.coords[2], args.coords[3])  #      CDMAM
             C= (args.coords[4], args.coords[5])  #     PHANTOM
-            D= (args.coords[6], args.coords[7])  # C             D            
-            
-            # print(A)
-            # print(B)
-            # print(C)
-            # print(D)
-                    
-        # print('1/2-ROI size:', siz_hlf)
+            D= (args.coords[6], args.coords[7])  # C             D
         
         point1= np.array(A)  # top horizontal line (left to right)
         point2= np.array(B)
@@ -183,8 +167,6 @@ def my_function():
         gp= sq/2                     # gap between blocks, px
         siz_hlf= int(round(sq)/2)-3  # ROI (with CDMAM cell) half size
         
-        # print(sq)
-        
         #----- localize 40 ROIs in block "0.50-2.00"
         
         gt= ['2', '1', '3', '1',
@@ -198,14 +180,8 @@ def my_function():
              '1', '1', '0', '3',
              '2', '0', '2', '1']
         
-        #----- initialize (0-1) scaler
-        
-        # scaler= MinMaxScaler()
-        
         N= 10
         M= 16
-        
-        # print('----- BLOCK-1 cell coordinates -----')
         
         ctr= 0
         for i in range(N):
@@ -234,10 +210,8 @@ def my_function():
                     
                     dia= DIA[i]
                     thk= THK[i, j-12]
-                    # print(dia, thk)
                     
                     roi= slc[xc-siz_hlf:xc+siz_hlf+1, yc-siz_hlf:yc+siz_hlf+1]  # odd number of pixels
-                    # roi_scl= scaler.fit_transform(roi)                        # rescale ROI to (0-1)
                     roi[siz_hlf, :]= 0; roi[:, siz_hlf]= 0                      # draw 0-value lines separating quadrants
                     roi= np.int16(roi)
                     
@@ -254,8 +228,6 @@ def my_function():
              '0', '0', '0', '2']
         
         N= 4
-        
-        # print('----- BLOCK-2 cell coordinates -----')
         
         ctr= 0
         for i in range(N):
@@ -280,14 +252,10 @@ def my_function():
                 
                 if j >= 12:
                     
-                    # print('ROI location: i= {:d}, x= {:.2f}, y= {:.2f}'.format(ctr, cc[0], cc[1]))
-                    
                     dia= DIA[i+10]
                     thk= THK[i+10, j-12]
-                    #print(dia, thk)
                     
                     roi= slc[xc-siz_hlf:xc+siz_hlf+1, yc-siz_hlf:yc+siz_hlf+1]  # odd number of pixels
-                    # roi_scl= scaler.fit_transform(roi)                        # rescale ROI to (0-1)
                     roi[siz_hlf, :]= 0; roi[:, siz_hlf]= 0                      # draw 0-value lines separating quadrants
                     roi= np.int16(roi)
                     
@@ -296,9 +264,4 @@ def my_function():
                     
                     ctr+= 1
                     
-#----- extract CDMAM signal ROIs from *.dcm files
-
-#for fname in glob.glob('1.2.840.113681.3232246842.1711111762.4392.12192.1_73200000_000620_171339558800e3.dcm'):
-#for fname in glob.glob('1.2.840.113681.*.dcm'):
-
 my_function()
