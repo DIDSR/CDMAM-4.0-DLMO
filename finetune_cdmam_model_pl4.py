@@ -7,7 +7,6 @@ import logging
 import cv2
 import glob
 import numpy as np
-#import multiprocessing
 
 import torch
 import torch.nn as nn
@@ -17,6 +16,8 @@ from torch.optim import SGD
 import pytorch_lightning as pl
 from pytorch_lightning.callbacks import EarlyStopping
 from tqdm import tqdm
+from sklearn.preprocessing import LabelBinarizer
+from sklearn.model_selection import KFold
 
 #----- CUDA benchmarking optimization for fixed-size inputs
 
@@ -34,14 +35,7 @@ BS= 32
 LR= 1e-5
 ES= 20
 
-#------ *** for testing ***
-
-# img_path= '/home/makeev/ml/keras/cdmam_dlmo/data/siemens/revl_50mm'
-# writ_app= 'a'
-# f_output= 'cv_revl_50mm_baseline_fda+advamed-smns.txt'
-# mdl_name= 'baseline_fda+advamed.ckpt'
-
-#----- *** for CV runs ***
+#----- command line arguments
 
 img_path= sys.argv[1]
 writ_app= sys.argv[2]
@@ -96,14 +90,6 @@ class BlobDetector(pl.LightningModule):
         preds= outputs.argmax(dim= 1)
         return probs, preds, labels.argmax(dim= 1)
     
-    # def predict_step(self, batch, batch_idx):  # for inference
-    
-    #     images, labels= batch
-    #     outputs= self(images)
-    #     preds= outputs.argmax(dim= 1)
-    
-    #     return preds, labels.argmax(dim= 1)
-    
     def __init__(self, num_classes= len(CLASSES), lr= 1e-5, weight_decay= 1e-2):
         
         super().__init__()
@@ -134,38 +120,11 @@ class BlobDetector(pl.LightningModule):
         #----- looad into model.model
         
         self.model.model.load_state_dict(new_state_dict)
-        
-        #----- model summary before freezeing early layers
-        
-        # print(self.model)
-        
-        #----- freeze conv1, bn1, layer1, layer2 for fine-tuning OR
-        #----- freeze all base_model layers (feature extractor) OR
-        #----- just do inference
-        
-        # for name, param in self.model.named_parameters():
             
-        #----- (1) all layers frozen but FC classification head
-                        
-        #     if 'fc' in name:
-                
-        #         param.requires_grad= True   # keep 'fc' (head) layers trainable
-                
-        #     else:
-                
-        #         param.requires_grad= False  # freeze everything else
-            
-        #----- (2) run inference
-            
-            # param.requires_grad= False
-            
-        #----- (3) keep only last BasicBlock [0 and 1] in layer4 and FC head trainable
+        #----- keep only last BasicBlock [0 and 1] in layer4 and FC head trainable
         
         for param in self.model.parameters():                    # freeze all layers first
             param.requires_grad= False
-            
-        # for param in self.model.model.layer4[0].parameters():  # unfreeze only last BasicBlock0 of layer4
-        #     param.requires_grad= True
         
         for param in self.model.model.layer4[1].parameters():    # unfreeze only last BasicBlock1 of layer4
             param.requires_grad= True
@@ -208,8 +167,6 @@ class BlobDetector(pl.LightningModule):
         self.log("val_acc", acc, on_step= False, on_epoch= True)
         
     def configure_optimizers(self):
-        
-        #return SGD(self.model.parameters(), lr=self.hparams.lr, momentum=0.9, weight_decay=self.hparams.weight_decay)
         
         #----- only optimize trainable params
         
@@ -261,37 +218,15 @@ data= np.array(data, dtype= 'float32')
 labl= np.array(labl)
 diam= np.array(diam)
 
-from sklearn.preprocessing import LabelBinarizer
 lb= LabelBinarizer()
 labl_hot= lb.fit_transform(labl)
 labl= (diam, labl_hot)
 
-#----- (1) run inference only
+#----- 10-fold cross validation fine-tuning
 
-# data_tensor= torch.tensor(data) if not torch.is_tensor(data) else data
-# labels_tensor= torch.tensor(labl[1]) if not torch.is_tensor(labl[1]) else labl[1]
-
-# if data_tensor.shape[-1]== 3:  # Check if channels-last
-    
-#     data_tensor = data_tensor.permute(0, 3, 1, 2)  # HWC → CHW
-
-# dataset= TensorDataset(data_tensor, labels_tensor)  # ~1,000 ROIs
-# infer_loader= DataLoader(dataset, batch_size=BS, num_workers=15)
-
-# model= BlobDetector(num_classes= len(CLASSES), lr= LR)
-
-# trainer= pl.Trainer(accelerator= 'gpu', devices= 1, precision= '16-mixed')
-# predictions= trainer.predict(model, infer_loader)
-# n_hits= sum((preds== labels).sum().item() for preds, labels in predictions)
-# pc_inference= n_hits / len(data)
-# print(f"Inference 4-AFC PC: {pc_inference:.3f}")
-
-#----- (2) 10-fold cross validation fine-tuning
-
-from sklearn.model_selection import KFold
 kf= KFold(n_splits= 10, shuffle= True, random_state= None)
 
-pc_arr = []
+pc_arr= []
 for train_idx, test_idx in kf.split(data, labl[1]):
     
     trainX, testX= data[train_idx], data[test_idx]
