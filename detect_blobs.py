@@ -6,15 +6,12 @@ def cdmam_grid_corners(img):
     
     #----- takes DBT slice with CDMAM 4.0 and BR3D swirl slab and returns
     #----- four extreme grid corner corrdinates (A, B, C, and D) along
-    #----- with CDMAM square size for ROI extraction. Expected input
+    #----- with the CDMAM square size for ROI extraction. Expected input
     #----- type - grayscale 0-255
     
-    # image= cv2.imread(img)
+    image= img          # input: 0-255 grayscale image
     
-    image= img          # input: 0-255 grayscale image    
-    # image= 255-image  # invert image so that blobs are dark
-    
-    #----- CV2 blob detector parameters
+    #----- CV2 blob detector parameters (may need adjustments for given images!)
     
     params= cv2.SimpleBlobDetector_Params()
     
@@ -40,12 +37,6 @@ def cdmam_grid_corners(img):
     
     detector= cv2.SimpleBlobDetector_create(params)
     
-    #----- do some pre-porcessing to optimize blob detection
-    
-    # blurrd= cv2.GaussianBlur(image, (3, 3), 0)
-    # thresh= cv2.adaptiveThreshold(blurrd, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY_INV, 11, 2)
-    # edges=  cv2.Canny(thresh, 100, 200)
-    
     #----- top-hat enhancement
     
     kernel= cv2.getStructuringElement(cv2.MORPH_RECT, (21, 21))
@@ -53,9 +44,7 @@ def cdmam_grid_corners(img):
     cv2.imwrite('tophat.png', tophat_img)
     
     #----- detect blobs
-        
-    # keypoints= detector.detect(image)
-    # keypoints= detector.detect(blurrd)
+    
     keypoints= detector.detect(tophat_img)
     
     print('total blobs:', len(keypoints))
@@ -91,9 +80,6 @@ def cdmam_grid_corners(img):
     
     rows_sorted_by_x= [sorted(row, key= lambda p: p[0]) for row in rows]
     
-    # for index, row in enumerate(rows_sorted_by_x):
-    #     print(f"ROW{index}: {row}")
-    
     #----- now we can filter out blobs based on expected number of blobs per row and regular spacing
         
     filtered_rows= []    
@@ -118,7 +104,7 @@ def cdmam_grid_corners(img):
     bgr_image= cv2.cvtColor(image, cv2.COLOR_GRAY2BGR)  # convert grayscale to BGR for color markers
     
     #for pt in good_blobs:    # (1) draw only "good" blobs that passed filtering criteria
-    for pt in blob_points:  # (2) draw all blobs found (for debugging)
+    for pt in blob_points:    # (2) draw all blobs found (for debugging)
         
         cv2.circle(bgr_image, pt, 8, (0, 255, 255), -1)  # color blobs        
         # cv2.circle(image, pt, 5, (255, 255, 255), -1)  # white blobs
@@ -136,20 +122,6 @@ def cdmam_grid_corners(img):
     top7= sorted(top7, key= lambda x: x[0])
     bot8= sorted(bot8, key= lambda x: x[0])
     
-    # print('----- top 7 markers -----')
-    
-    # for point in top7:
-        
-    #     x, y= point
-    #     print(f"({x:.2f}, {y:.2f})")
-        
-    # print('----- bottom 8 markers -----')
-    
-    # for point in bot8:
-        
-    #     x, y= point
-    #     print(f"({x:.2f}, {y:.2f})")
-        
     M1= np.array(top7[0])
     M2= np.array(top7[-1])
     M3= np.array(bot8[0])
@@ -157,8 +129,6 @@ def cdmam_grid_corners(img):
     
     M12= M2[0]-M1[0]
     sq=  M12/12
-    
-    # print('# good blobs:', len(good_blobs), sq)
     
     f0= lambda t: M1-t*(M2-M1)
     M0= f0(sq*4/M12)  # determine missing (top left) marker point in CDMAM 4.0
@@ -186,9 +156,6 @@ def cdmam_grid_corners(img):
     AY= np.round(f1(dy1/(M3[1]-M0[1]))[1]).astype(int)
     A= (AX, AY)
     
-    # print(f"M0= ({M0[0]}, {M0[1]})")
-    # print(f"A= ({AX}, {AY})")
-    
     #----- corner B coordinates
     
     f0= lambda t: M2+t*(M2-M0)
@@ -197,9 +164,6 @@ def cdmam_grid_corners(img):
     BX= np.round(f0(dx2/(M2[0]-M0[0]))[0]).astype(int)
     BY= np.round(f1(dy2/(M4[1]-M2[1]))[1]).astype(int)
     B= (BX, BY)
-    
-    # print(f"M2= ({M2[0]}, {M2[1]})")
-    # print(f"B= ({BX}, {BY})")
     
     #----- corner C coordinates
     
@@ -210,9 +174,6 @@ def cdmam_grid_corners(img):
     CY= np.round(f1(dy3/(M3[1]-M0[1]))[1]).astype(int)
     C= (CX, CY)
     
-    # print(f"M3= ({M3[0]}, {M3[1]})")
-    # print(f"C= ({CX}, {CY})")
-    
     #----- corner D coordinates
     
     f0= lambda t: M4+t*(M4-M3)
@@ -222,8 +183,5 @@ def cdmam_grid_corners(img):
     DY= np.round(f1(dy4/(M4[1]-M2[1]))[1]).astype(int)
     D= (DX, DY)
     
-    # print(f"M4= ({M4[0]}, {M4[1]})")
-    # print(f"D= ({DX}, {DY})")
-    
     return A, B, C, D, sq
-    # return (100, 100), (200, 200), (300, 300), (400, 400), 78.0
+    
