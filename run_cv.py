@@ -110,7 +110,5 @@ def main():
         
     f_res.close()
 
-#----- standard Python entry point
-
 if __name__ == "__main__":
     main()
