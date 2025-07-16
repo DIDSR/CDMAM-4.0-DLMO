@@ -36,6 +36,8 @@ def extract_nroi(fname):
                 
     return np.sort(np.array(values))
 
+#----- wrap execution into main()
+
 def main():
     
     #----- parse command line arguments
