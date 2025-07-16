@@ -54,52 +54,63 @@ def mv_nfiles(fpath, n):
         os.system(cmd)
         
         ctr+= 1
-        
-#----- parse command line arguments
 
-args= parse_arguments()
-mname= args.model  # baseline model
-fpath= args.dpath  # path to test dataset
-        
-#----- (1) run CV with all data n_avg times
+#----- wrap execution into main()
 
-for i in range(n_avg):  # repeat n_avg times to smooth out effect of random draw
+def main():
     
-    if i== 0:
-        
-        N= len(glob.glob(fpath+'/*.png'))  # roi_*.png
-        f_res= open(f_res_name, 'w')
-        f_res.write('CV using '+str(N)+' ROIs\n')
-        f_res.close()
-        
-    cmd= 'python3 finetune_cdmam_model_pl4.py '+fpath+' a '+f_res_name+' '+mname
-    os.system(cmd)
+    #----- parse command line arguments
 
-#----- (2) run CV with less data n_avg times
+    args= parse_arguments()
+    mname= args.model  # baseline model
+    fpath= args.dpath  # path to test dataset
 
-for j in range(n_pts):  # repeat n_pts times, e.g. if full set had 1000 ROIs, create 800, 600, 400 ROIs subsets for additional CV runs
-    
+    global n_rmv
+
+    #----- (1) run CV with all data n_avg times
+
     for i in range(n_avg):  # repeat n_avg times to smooth out effect of random draw
-        
-        #----- move n_rmv ROIs to 'temp' folder
-        
-        mv_nfiles(fpath, n_rmv)
         
         if i== 0:
             
             N= len(glob.glob(fpath+'/*.png'))  # roi_*.png
-            f_res= open(f_res_name, 'a')
+            f_res= open(f_res_name, 'w')
             f_res.write('CV using '+str(N)+' ROIs\n')
             f_res.close()
             
         cmd= 'python3 finetune_cdmam_model_pl4.py '+fpath+' a '+f_res_name+' '+mname
         os.system(cmd)
+
+    #----- (2) run CV with less data n_avg times
+
+    for j in range(n_pts):  # repeat n_pts times, e.g. if full set had 1000 ROIs, create 800, 600, 400 ROIs subsets for additional CV runs
         
-        #----- move ROIs back from 'temp' folder
+        for i in range(n_avg):  # repeat n_avg times to smooth out effect of random draw
+            
+            #----- move n_rmv ROIs to 'temp' folder
+            
+            mv_nfiles(fpath, n_rmv)
+            
+            if i== 0:
+                
+                N= len(glob.glob(fpath+'/*.png'))  # roi_*.png
+                f_res= open(f_res_name, 'a')
+                f_res.write('CV using '+str(N)+' ROIs\n')
+                f_res.close()
+                
+            cmd= 'python3 finetune_cdmam_model_pl4.py '+fpath+' a '+f_res_name+' '+mname
+            os.system(cmd)
+            
+            #----- move ROIs back from 'temp' folder
+            
+            cmd= 'mv '+fpath+'/temp/*.png '+fpath+'/.'
+            os.system(cmd)
+            
+        n_rmv+= n_inc
         
-        cmd= 'mv '+fpath+'/temp/*.png '+fpath+'/.'
-        os.system(cmd)
-        
-    n_rmv+= n_inc
-    
-f_res.close()
+    f_res.close()
+
+#----- standard Python entry point
+
+if __name__ == "__main__":
+    main()
