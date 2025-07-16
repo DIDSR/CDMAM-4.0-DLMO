@@ -68,10 +68,6 @@ for line in lines:
 
 pc_arr_spl= [np.concatenate(pc_arr[i:i+n_rpt]) for i in range(0, len(pc_arr), n_rpt)]
 
-# for idx, arr in enumerate(pc_arr_spl):  # check resulting arrays
-    
-#     print(f'Array {idx+1}:\n{arr}')
-
 pc0= np.round(np.mean(pc_arr_spl[3]), 3)  # round to 3 decimal points
 pc1= np.round(np.mean(pc_arr_spl[2]), 3)
 pc2= np.round(np.mean(pc_arr_spl[1]), 3)
