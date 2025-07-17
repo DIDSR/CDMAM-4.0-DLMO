@@ -182,7 +182,10 @@ class DBTDataModule(pl.LightningDataModule):
                           pin_memory= True,
                           persistent_workers= True)
 
+#----- wrap execution into main()
+
 def main():
+    
     print('[INFO] loading images...')
 
     data, labl, diam= [], [], []
