@@ -14,6 +14,14 @@ from termcolor import colored
 
 base_str= 'systemA_50mm_pmma_test'
 
+#----- check if 'roi_img' subfolder exists, if not create it                                                                                   
+
+curr_path= os.getcwd()
+
+if not os.path.exists(curr_path+'/roi_img'):
+
+    os.makedirs(curr_path+'/roi_img')
+
 #----- user: systematic offsets to ROI center coordinates (add if needed)
 
 roi_ctr_off_hor= 0  # 3  # shift ROI centers left by 3 pixels
@@ -216,7 +224,7 @@ def my_function():
                     roi= np.int16(roi)
                     
                     fname_out= 'roi_'+dcm_id+'_'+'{:.3f}'.format(dia)+'_'+'{:.3f}'.format(thk)+'_q'+str(gt[ctr])+'.png'
-                    imageio.imwrite(fname_out, roi)
+                    imageio.imwrite(curr_path+'/roi_img/'+fname_out, roi)
                     
                     ctr+= 1
                     
@@ -260,7 +268,7 @@ def my_function():
                     roi= np.int16(roi)
                     
                     fname_out= 'roi_'+dcm_id+'_'+'{:.3f}'.format(dia)+'_'+'{:.3f}'.format(thk)+'_q'+str(gt[ctr])+'.png'
-                    imageio.imwrite(fname_out, roi)
+                    imageio.imwrite(curr_path+'/roi_img/'+fname_out, roi)
                     
                     ctr+= 1
                     
