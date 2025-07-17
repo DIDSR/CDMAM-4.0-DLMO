@@ -272,7 +272,10 @@ def my_function():
                     
                     ctr+= 1
 
+#----- wrap execution into main()
+
 def main():
+    
     my_function()
 
 if __name__ == "__main__":
