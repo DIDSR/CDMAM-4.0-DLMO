@@ -14,7 +14,8 @@ from termcolor import colored
 
 base_str= 'systemA_50mm_pmma_test'
 
-#----- check if 'roi_img' subfolder exists, if not create it                                                                                   
+#----- check if 'roi_img' subfolder exists, if not create it
+
 curr_path= os.getcwd()
 
 if not os.path.exists(curr_path+'/roi_img'):
