@@ -78,14 +78,11 @@ python3 plot_pc_vs_nroi_all.py -f <cv_results_pmma_50mm.txt cv_results_pmma_40mm
 ```
 
 # Installation
+Clone the repository and install required Python packages:
 ```bash
-Clone the repository:
-
 git clone https://github.com/DIDSR/CDMAM-4.0-DLMO-regulatory-science-tool.git
-Run the following commands to install required dependencies (Python 3.10 is used).
 
-apt-get -y install python3
-apt-get -y install pip
+apt-get -y install python3 pip
 cd CDMAM-4.0-DLMO-regulatory-science-tool
 pip install -r requirements.txt
 ```
