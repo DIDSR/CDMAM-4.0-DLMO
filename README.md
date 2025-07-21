@@ -78,12 +78,16 @@ python3 plot_pc_vs_nroi_all.py -f <cv_results_pmma_50mm.txt cv_results_pmma_40mm
 ```
 
 # Installation
-DL package requirements:
 
-* Pytorch 2.6.0 `pip install torch torchvision`
-* Pytorch Lightning 2.5.1 `pip install pytorch-lightning`
+Clone the repository:
 
-Other packages used: `numpy`, `opencv-python`, `termcolor`, `imageio`, `tifffile`, `pydicom`, `tqdm`, and `matplotlib`
+git clone https://github.com/DIDSR/CDMAM-4.0-DLMO-regulatory-science-tool.git
+Run the following commands to install required dependencies (Python 3.10 is used).
+
+apt-get -y install python3
+apt-get -y install pip
+cd CDMAM-4.0-DLMO-regulatory-science-tool
+pip install -r requirements.txt
 
 <!--`pip install tensorflow[and-cuda]==2.15.` -->
 <!--`pip install image-classifiers==0.2.2` -->
