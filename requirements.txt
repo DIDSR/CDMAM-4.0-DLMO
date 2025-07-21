@@ -1,0 +1,11 @@
+torch
+torchvision
+pytorch-lightning==2.5.1
+numpy
+opencv-python
+termcolor
+imageio
+tifffile
+pydicom
+tqdm
+matplotlib
