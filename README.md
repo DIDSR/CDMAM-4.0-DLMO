@@ -14,11 +14,11 @@ This method can be used if data collection (for given PMMA thickness ) was done 
 
 If the CDMAM position was accidently altered between scans the user has an option to either apply the script in manual mode, providing new (A, B, C, D) coordinates of the CDMAM grid corners for each scan when position was changed, or run the script in **automatic** mode, in which the computer vision (CV2) `SimpleBlobDetector` algorithm is used to find the fiducial markers in the CDMAM image. This process is explained in the ROI extraction manual [PDF](https://huggingface.co/datasets/makeev/CDMAM_RST/resolve/main/cdmam_dlmo_manual_part2.pdf). Note that in this mode the main script uses `detect_blobs.py` module which should be located in the same folder as `extract_cdmam_rois.py`. To run the ROI extraction script in automatic mode use:
 ```bash
-python3 extract_cdmam_rois.py -ctr_slc 21 <path_to_dicom_files> -a -z "(xr_TL,yr_TL,xr_BR,yr_BR)"
+python3 extract_cdmam_rois.py -ctr_slc 21 <path_to_dicom_files> -a -z "(x_TL,y_TL,x_BR,y_BR)"
 ```
 Note that `-z "(x_TL,y_TL,x_BR,y_BR)"` part is optional and used to black out "artinis" logo at the bottom of the image,
 since in some cases `SimpleBlobDetector` confuses dots in "i" with circular fiducial markers. Integers in parentheses are x- and y-coordinates of the top-left and bottom-right vertices of the rectangle to mask oout. Figure below shows the result
-of applying this setting
+of applying this setting.
 
 "Artinis" logo is masked
 <img src="images/artinis_blacked.png" alt="Alt Text" style="width:100%;">
