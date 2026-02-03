@@ -1,5 +1,6 @@
 import cv2
 import numpy as np
+
 from termcolor import colored
 
 def cdmam_grid_corners(img):
@@ -11,29 +12,126 @@ def cdmam_grid_corners(img):
     
     image= img  # input: 0-255 grayscale image
     
-    #----- CV2 blob detector parameters (may need adjustments for given images!)
+    #----- CV2 blob detector parameters (may need adjustments for different systems/PMMA thickness)
     
     params= cv2.SimpleBlobDetector_Params()
     
-    params.minThreshold= 13  # 2
-    params.maxThreshold= 100
-    params.thresholdStep= 1
+    #----- Hologic Selenia Dimensions 3D, 60 mm PMMA
     
+    params.minThreshold= 20
+    params.maxThreshold= 90
+    params.thresholdStep= 1    
     params.filterByArea= True
-    params.minArea= 30
-    params.maxArea= 70
-    # params.filterByCircularity= True 
-    # params.minCircularity= 0.5
+    params.minArea= 25
+    params.maxArea= 60
+    params.filterByCircularity= True
+    params.minCircularity= 0.7
+    params.filterByConvexity= True
+    params.minConvexity= 0.7
+            
+    expected_blob_count= 6  # good rows of blobs in CDMAM image
+    min_x_spacing= 160      # min distance between blobs horizontally
+    
+    #----- GEHC Senographe Pristina, 60 mm PMMA
+    
+    # params.minThreshold= 13
+    # params.maxThreshold= 50
+    # params.thresholdStep= 1    
+    # params.filterByArea= True
+    # params.minArea= 25
+    # params.maxArea= 60
+    # params.filterByCircularity= True
+    # params.minCircularity= 0.62
     # params.filterByConvexity= True
-    # params.minConvexity= 0.5
+    # params.minConvexity= 0.62
+            
+    # expected_blob_count= 6  # good rows of blobs in CDMAM image
+    # min_x_spacing= 165      # min distance between blobs horizontally
     
-    params.filterByColor= True  # detect light blobs (255)
+    #----- new GEHC 2024, 50 mm PMMA
+    
+    # params.minThreshold= 14
+    # params.maxThreshold= 50
+    # params.thresholdStep= 1    
+    # params.filterByArea= True
+    # params.minArea= 29
+    # params.maxArea= 80
+    # params.filterByCircularity= True
+    # params.minCircularity= 0.7
+    # params.filterByConvexity= True
+    # params.minConvexity= 0.7
+    
+    # expected_blob_count= 7  # good rows of blobs in CDMAM image
+    # min_x_spacing= 160      # min distance between blobs horizontally
+    
+    #----- Siemens Revelation, 50mm PMMA
+    
+    # params.minThreshold= 1
+    # params.maxThreshold= 200
+    # #params.thresholdStep= 1    
+    # params.filterByArea= True
+    # params.minArea= 40
+    # params.maxArea= 90
+    # params.filterByCircularity= True
+    # params.minCircularity= 0.7
+    # params.filterByConvexity= True
+    # params.minConvexity= 0.7
+    
+    # expected_blob_count= 6  # good rows of blobs in CDMAM image
+    # min_x_spacing= 195      # min distance between blobs horizontally
+    
+    #----- Siemens B.brilliant, 50mm PMMA
+    
+    # params.minThreshold= 1
+    # params.maxThreshold= 200
+    # #params.thresholdStep= 1    
+    # params.filterByArea= True
+    # params.minArea= 54
+    # params.maxArea= 90
+    # params.filterByCircularity= True
+    # params.minCircularity= 0.7
+    # params.filterByConvexity= True
+    # params.minConvexity= 0.7
+    
+    # expected_blob_count= 7  # good rows of blobs in CDMAM image
+    # min_x_spacing= 205      # min distance between blobs horizontally
+        
+    #----- new FUJI 2024, 50 mm PMMA
+    
+    # params.minThreshold= 10
+    # params.maxThreshold= 70
+    # params.thresholdStep= 1    
+    # params.filterByArea= True
+    # params.minArea= 35
+    # params.maxArea= 95
+    # params.filterByCircularity= True
+    # params.minCircularity= 0.77
+    # params.filterByConvexity= True
+    # params.minConvexity= 0.77
+        
+    # expected_blob_count= 7  # good rows of blobs in CDMAM image
+    # min_x_spacing= 180      # min distance between blobs horizontally
+    
+    #----- new FUJI HR 2024, 50 mm PMMA
+    
+    # params.minThreshold= 1
+    # params.maxThreshold= 275
+    # params.thresholdStep= 1    
+    # params.filterByArea= True
+    # params.minArea= 165
+    # params.maxArea= 320
+    # params.filterByCircularity= True 
+    # params.minCircularity= 0.7
+    # params.filterByConvexity= True
+    # params.minConvexity= 0.7
+    
+    # expected_blob_count= 7  # good rows of blobs in CDMAM image
+    # min_x_spacing= 370      # min distance between blobs horizontally
+    
+    #----- detect light blobs (255)
+    
+    params.filterByColor= True
     params.blobColor= 255
-    
-    #----- parameters defining "good" rows of blobs in CDMAM image
-    
-    expected_blob_count= 6
-    min_x_spacing= 160  # min distance between blobs horizontally
     
     detector= cv2.SimpleBlobDetector_create(params)
     
@@ -95,44 +193,63 @@ def cdmam_grid_corners(img):
                 
                 filtered_rows.append(row)
                 
-    top7= filtered_rows[0]
-    bot8= filtered_rows[-1]
+    top_mrk= filtered_rows[0]
+    bot_mrk= filtered_rows[-1]
     
     #----- flatten filtered rows into a list of GOOD blobs
     
     good_blobs= [blob for row in filtered_rows for blob in row]
     bgr_image= cv2.cvtColor(image, cv2.COLOR_GRAY2BGR)  # convert grayscale to BGR for color markers
     
-    #for pt in good_blobs:    # (1) draw only "good" blobs that passed filtering criteria
-    for pt in blob_points:    # (2) draw all blobs found (for debugging)
+    # (1) draw only good blobs that passed filtering criteria
+    
+    for pt in good_blobs:
         
-        cv2.circle(bgr_image, pt, 8, (0, 255, 255), -1)  # color blobs        
-        # cv2.circle(image, pt, 5, (255, 255, 255), -1)  # white blobs
+        cv2.circle(bgr_image, pt, 8, (0, 255, 255), -1)  # yellow
         
-    cv2.imwrite('blobs.png', bgr_image)
+    cv2.imwrite('blobs_final.png', bgr_image)
+    
+    # (2) draw all blobs found (for debugging)
+    
+    for pt in blob_points:
+        
+        cv2.circle(bgr_image, pt, 8, (0, 255, 255), -1)
+        
+    cv2.imwrite('blobs_total.png', bgr_image)
     
     if(len(good_blobs)== 42):
         
-        print('detcd blobs:', len(good_blobs))
+        print('final blobs:', len(good_blobs))
         
     else:
         
-        print(colored(f'detcd blobs: {len(good_blobs)}', 'red'))
+        print(colored(f'final blobs: {len(good_blobs)}', 'red'))
         
-    top7= sorted(top7, key= lambda x: x[0])
-    bot8= sorted(bot8, key= lambda x: x[0])
+    top_mrk= sorted(top_mrk, key= lambda x: x[0])
+    bot_mrk= sorted(bot_mrk, key= lambda x: x[0])
+        
+    M2= np.array(top_mrk[-1])
+    M3= np.array(bot_mrk[0])
+    M4= np.array(bot_mrk[-1])
     
-    M1= np.array(top7[0])
-    M2= np.array(top7[-1])
-    M3= np.array(bot8[0])
-    M4= np.array(bot8[-1])
+    #----- handle cases when 7 or 8 top circular markers are detected
     
-    M12= M2[0]-M1[0]
-    sq=  M12/12
-    
-    f0= lambda t: M1-t*(M2-M1)
-    M0= f0(sq*4/M12)  # determine missing (top left) marker point in CDMAM 4.0
-    
+    if len(top_mrk)== 8:    # when the left-most marker is detected (rare)
+        
+        M0= np.array(top_mrk[0])
+        M1= np.array(top_mrk[1])
+        M12= M2[0]-M1[0]
+        sq=  M12/12
+        
+    else:  # len(top_mrk)== 7:  # when it is not detected
+        
+        M1= np.array(top_mrk[0])
+        M12= M2[0]-M1[0]
+        sq=  M12/12
+        
+        f0= lambda t: M1-t*(M2-M1)
+        M0= f0(sq*4/M12)    # determine missing (top left) marker point in CDMAM 4.0
+        
     #----- hardwired rel. offsets from four CDMAM circular markers closest to four outmost grid corners
     
     dx1= 0.0014002553118510905*(M2[0]-M0[0])  # (-2, 22) from M0
@@ -184,4 +301,3 @@ def cdmam_grid_corners(img):
     D= (DX, DY)
     
     return A, B, C, D, sq
-    
