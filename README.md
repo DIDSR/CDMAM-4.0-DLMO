@@ -16,7 +16,7 @@ If the CDMAM position was accidently altered between scans the user has an optio
 ```bash
 python3 extract_cdmam_rois.py -ctr_slc 21 <path_to_dicom_files> -a -z "(xr_TL,yr_TL,xr_BR,yr_BR)"
 ```
-Note that -z "(x_TL,y_TL,x_BR,y_BR)" part is optional and used to black out "artinis" logo at the bottom of the image,
+Note that `-z "(x_TL,y_TL,x_BR,y_BR)"` part is optional and used to black out "artinis" logo at the bottom of the image,
 since in some cases `SimpleBlobDetector` confuses dots in "i" with circular fiducial markers. Integers in parentheses are x- and y-coordinates of the top-left and bottom-right vertices of the rectangle to mask oout. Figure below shows the result
 of applying this setting
 
