@@ -49,13 +49,20 @@ class ResNet18Custom(pl.LightningModule):
         super().__init__()
         self.save_hyperparameters()
         
+        # base= models.resnet18(weights= models.ResNet18_Weights.DEFAULT)
+        # base.fc= nn.Sequential(nn.Linear(base.fc.in_features, 128),
+        #                        nn.ReLU(),
+        #                        nn.Dropout(0.5),
+        #                        nn.Linear(128, num_classes))
+        
         base= models.resnet18(weights= models.ResNet18_Weights.DEFAULT)
-        base.fc= nn.Sequential(nn.Linear(base.fc.in_features, 128),
+        base.fc= nn.Sequential(nn.Linear(base.fc.in_features, 64),
                                nn.ReLU(),
                                nn.Dropout(0.5),
-                               nn.Linear(128, num_classes))
+                               nn.Linear(64, num_classes))
+        
         self.model= base
-
+        
     def forward(self, x):
         
         return self.model(x)
@@ -66,11 +73,11 @@ class SimpleDataset(Dataset):
         
         self.images= torch.tensor(images.transpose(0, 3, 1, 2), dtype= torch.float32)
         self.labels= torch.tensor(labels, dtype= torch.float32)
-
+        
     def __len__(self):
         
         return len(self.images)
-
+    
     def __getitem__(self, idx):
         
         return self.images[idx], self.labels[idx]
@@ -88,27 +95,27 @@ class BlobDetector(pl.LightningModule):
         state_dict= ckpt['state_dict']
         new_state_dict= {k[len('model.'): ] if k.startswith('model.') else k: v for k, v in state_dict.items()}
         self.model.model.load_state_dict(new_state_dict)
-
+        
         for param in self.model.parameters():
             param.requires_grad= False
         for param in self.model.model.layer4[1].parameters():
             param.requires_grad= True
         for param in self.model.model.fc.parameters():
             param.requires_grad= True
-
+            
         frozen= [n for n, p in self.model.named_parameters() if not p.requires_grad]
         trainable= [n for n, p in self.model.named_parameters() if p.requires_grad]
         
         print(f"Frozen:    {len(frozen)} params: {frozen}")
         print(f"Trainable: {len(trainable)} params: {trainable}")
-
+        
         self.model= torch.compile(self.model)
         self.criterion= nn.CrossEntropyLoss()
-
+        
     def forward(self, x):
         
         return self.model(x)
-
+    
     def training_step(self, batch, batch_idx):
         
         images, labels= batch
@@ -120,7 +127,7 @@ class BlobDetector(pl.LightningModule):
         self.log("train_acc", acc, on_step= False, on_epoch= True)
         
         return loss
-
+    
     def validation_step(self, batch, batch_idx):
         
         images, labels= batch
@@ -130,7 +137,7 @@ class BlobDetector(pl.LightningModule):
         
         self.log("val_loss", loss, on_step= False, on_epoch= True)
         self.log("val_acc", acc, on_step= False, on_epoch= True)
-
+        
     def predict_step(self, batch, batch_idx):
         
         images, labels= batch
@@ -139,7 +146,7 @@ class BlobDetector(pl.LightningModule):
         preds= outputs.argmax(dim= 1)
         
         return probs, preds, labels.argmax(dim= 1)
-
+    
     def configure_optimizers(self):
         
         return SGD([p for p in self.model.parameters() if p.requires_grad],
@@ -158,12 +165,12 @@ class DBTDataModule(pl.LightningDataModule):
         self.val_labels= val_labels
         self.batch_size= batch_size
         self.num_workers= 4
-
+        
     def setup(self, stage= None):
         
         self.train_dataset= SimpleDataset(self.train_data, self.train_labels)
         self.val_dataset= SimpleDataset(self.val_data, self.val_labels)
-
+        
     def train_dataloader(self):
         
         return DataLoader(self.train_dataset,
@@ -187,9 +194,9 @@ class DBTDataModule(pl.LightningDataModule):
 def main():
     
     print('[INFO] loading images...')
-
+    
     data, labl, diam= [], [], []
-
+    
     for f in tqdm(glob.glob(img_path+'/*.png')):
         
         lbl= f[-6:].split('.')[0]
@@ -201,31 +208,31 @@ def main():
         data.append(im3)
         labl.append(lbl)
         diam.append(dia)
-
+        
     data= np.array(data, dtype= 'float32')
     labl= np.array(labl)
     diam= np.array(diam)
-
+    
     lb= LabelBinarizer()
     labl_hot= lb.fit_transform(labl)
     labl= (diam, labl_hot)
-
+    
     kf= KFold(n_splits= 10, shuffle= True, random_state= None)
     pc_arr= []
-
+    
     for train_idx, test_idx in kf.split(data, labl[1]):
         
         trainX, testX= data[train_idx], data[test_idx]
         trainY, testY= labl[1][train_idx], labl[1][test_idx]
         testZ= labl[0][test_idx]
-
+        
         dm= DBTDataModule(trainX, trainY, testX, testY, batch_size= BS)
         model= BlobDetector(num_classes= len(CLASSES), lr= LR)
         early_stopping= EarlyStopping(monitor= 'val_loss',
                                       patience= ES,
                                       mode= 'min',
                                       verbose= False)
-
+        
         trainer= pl.Trainer(max_epochs= NE,
                             accelerator= 'gpu',
                             strategy= 'auto',
@@ -241,30 +248,31 @@ def main():
                             gradient_clip_val= None,
                             profiler= None,
                             num_sanity_val_steps= 0)
-
+        
         print('[INFO] training network...')
         trainer.fit(model, dm)
-
+        
         print('[INFO] evaluating network...')
         predictions= trainer.predict(model, dm.val_dataloader())
-
+        
         n_hits= 0
         for probs, preds, labels in predictions:
             n_hits+= (preds== labels).sum().item()
-
+            
         pc= n_hits/len(testX)
         pc_arr.append(pc)
-
+        
         print(f"4-AFC PC: {pc:.3f}")
-
+        
     pc_avg= np.mean(pc_arr)
     pc_std= np.std(pc_arr)
-
+    
     print(f"Mean PC: {pc_avg:.3f} +/- {pc_std:.3f}")
-
+    
     f_res= open(f_output, writ_app)
     f_res.write(" ".join([f"{x:.3f}" for x in pc_arr])+'\n')
     f_res.close()
-
+    
 if __name__ == "__main__":
+    
     main()

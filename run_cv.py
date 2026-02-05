@@ -3,12 +3,14 @@ import numpy as np
 import os
 import glob
 import random
+import subprocess
+
 from   datetime import datetime
 
 now= datetime.now()
 formatted_date_time= now.strftime('%Y-%m-%d_%H-%M-%S')
 
-#----- output filename (**edit to reflect what was measured**)
+#----- output filename (***user***: edit to reflect what was measured)
 
 f_res_name= f"cv_results_{formatted_date_time}_current_system.txt"
 
@@ -60,15 +62,15 @@ def mv_nfiles(fpath, n):
 def main():
     
     #----- parse command line arguments
-
+    
     args= parse_arguments()
     mname= args.model  # baseline model
     fpath= args.dpath  # path to test dataset
-
+    
     global n_rmv
-
+    
     #----- (1) run CV with all data n_avg times
-
+    
     for i in range(n_avg):  # repeat n_avg times to smooth out effect of random draw
         
         if i== 0:
@@ -78,11 +80,13 @@ def main():
             f_res.write('CV using '+str(N)+' ROIs\n')
             f_res.close()
             
-        cmd= 'python3 finetune_cdmam_model_pl4.py '+fpath+' a '+f_res_name+' '+mname
-        os.system(cmd)
-
+        # cmd= 'python3 finetune_cdmam_model_pl4.py '+fpath+' a '+f_res_name+' '+mname
+        # os.system(cmd)
+        
+        subprocess.run(['python3', os.path.join(os.getcwd(), 'finetune_cdmam_model_pl4.py'), fpath, 'a', f_res_name, mname], check= True)
+        
     #----- (2) run CV with less data n_avg times
-
+    
     for j in range(n_pts):  # repeat n_pts times, e.g. if full set had 1000 ROIs, create 800, 600, 400 ROIs subsets for additional CV runs
         
         for i in range(n_avg):  # repeat n_avg times to smooth out effect of random draw
@@ -98,8 +102,10 @@ def main():
                 f_res.write('CV using '+str(N)+' ROIs\n')
                 f_res.close()
                 
-            cmd= 'python3 finetune_cdmam_model_pl4.py '+fpath+' a '+f_res_name+' '+mname
-            os.system(cmd)
+            # cmd= 'python3 finetune_cdmam_model_pl4.py '+fpath+' a '+f_res_name+' '+mname
+            # os.system(cmd)
+            
+            subprocess.run(['python3', os.path.join(os.getcwd(), 'finetune_cdmam_model_pl4.py'), fpath, 'a', f_res_name, mname], check= True)
             
             #----- move ROIs back from 'temp' folder
             
@@ -111,4 +117,5 @@ def main():
     f_res.close()
 
 if __name__ == "__main__":
+    
     main()
