@@ -1,0 +1,25 @@
+# Core deep learning
+torch==2.6.0
+torchvision==0.21.0
+pytorch-lightning==2.5.5
+
+# Scientific computing
+numpy==1.26.4
+scipy  # Let pip-tools pick compatible version
+
+# Machine learning utilities
+scikit-learn==1.4.2
+
+# Image processing
+pillow==9.2.0
+opencv-python-headless==4.9.0.80
+imageio==2.31.1
+tifffile==2023.8.12
+
+# Medical imaging
+pydicom==2.3.0
+
+# Utilities
+tqdm==4.64.1
+termcolor==2.3.0
+matplotlib==3.10.7
