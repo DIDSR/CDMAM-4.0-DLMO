@@ -178,7 +178,8 @@ class DBTDataModule(pl.LightningDataModule):
                           shuffle= True,
                           num_workers= self.num_workers,
                           pin_memory= True,
-                          persistent_workers= True)
+                          persistent_workers= True,
+                          prefetch_factor= 2)
 
     def val_dataloader(self):
         
@@ -187,7 +188,8 @@ class DBTDataModule(pl.LightningDataModule):
                           shuffle= False,
                           num_workers= self.num_workers,
                           pin_memory= True,
-                          persistent_workers= True)
+                          persistent_workers= True,
+                          prefetch_factor= 2)
 
 #----- wrap execution into main()
 
