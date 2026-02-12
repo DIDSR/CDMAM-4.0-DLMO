@@ -4,9 +4,9 @@ A series of DICOM DBT reconstruction volumes of the [CDMAM 4.0 + Sun Nuclear BR3
 # ROI extraction
 Assuming that imaging  data has been collected (18 DBT scans of the CDMAM assembly per given PMMA thickness) the user can proceed with generating image crops for cross-validation. To run the ROI extraction script in **manual** mode (with CDMAM 4.0 grid outer vertex (*x,y*)-coordinates determined visually in ImageJ or FIJI image viewer) use:
 ```bash
-python3 extract_cdmam_rois.py -ctr_slc 21 <path_to_dicom_files> -m "(x_A, y_A, x_B, y_B, x_C, y_C, x_D, y_D)"
+python3 extract_cdmam_rois.py -ctr_slc <slc_number> <path_to_dicom_files> -m "(x_A, y_A, x_B, y_B, x_C, y_C, x_D, y_D)"
 ```
-where `ctr_slc` is the DBT plane in focus with **numbering starting from one** [i.e. the same as in ImageJ viewer], `(x_A, y_A, x_B, y_B, x_C, y_C, x_D, y_D)` are the CDMAM 4.0 grid outer rectangle corner coordinates in pixels as highlighted (red dots) in the diagram below.
+where `<slc_number>` is the DBT plane in focus with **numbering starting from one** [i.e. the same as in ImageJ viewer], `(x_A, y_A, x_B, y_B, x_C, y_C, x_D, y_D)` are the CDMAM 4.0 grid outer rectangle corner coordinates in pixels as highlighted (red dots) in the diagram below.
 
 <img src="images/cdmam_corner_markings.png" alt="Alt Text" style="width:45%;">
 
@@ -14,7 +14,7 @@ This method can be used if data collection (for given PMMA thickness ) was done 
 
 If the CDMAM position was accidently altered between scans the user has an option to either apply the script in manual mode, providing new (A, B, C, D) coordinates of the CDMAM grid corners for each scan when position was changed, or run the script in **semi-automatic** mode, in which the computer vision (CV2) `SimpleBlobDetector` algorithm is used to find the fiducial markers in the CDMAM image. Note that in this mode the main script uses `detect_blobs.py` module which should be located in the same folder as `extract_cdmam_rois.py`. To run the ROI extraction script in semi-automatic mode use:
 ```bash
-python3 extract_cdmam_rois.py -ctr_slc 21 <path_to_dicom_files> -a -z "(x_TL,y_TL,x_BR,y_BR)"
+python3 extract_cdmam_rois.py -ctr_slc <slc_number> <path_to_dicom_files> -a -z "(x_TL,y_TL,x_BR,y_BR)"
 ```
 Note that `-z "(x_TL,y_TL,x_BR,y_BR)"` part is optional and used to black out "artinis" logo at the bottom of the image,
 since in some cases `SimpleBlobDetector` confuses dots in "i" with circular fiducial markers. Integers in parentheses are x- and y-coordinates of the top-left and bottom-right vertices of the rectangle to mask out. Figure below shows the result
