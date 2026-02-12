@@ -85,13 +85,41 @@ python3 plot_pc_vs_nroi_all.py -f <cv_results_pmma_50mm.txt cv_results_pmma_40mm
 ```
 
 # Installation
-Clone the repository and install required Python (Python >= 3.9) packages:
+
+### 1. Install
 ```bash
-git clone https://github.com/DIDSR/CDMAM-4.0-DLMO-regulatory-science-tool.git
-apt-get -y install python3 pip
-cd CDMAM-4.0-DLMO-regulatory-science-tool
-pip install -r requirements.txt
+# Clone repository
+git clone https://github.com/DIDSR/CDMAM-4.0-DLMO.git
+cd cdmam-rst
+
+# Run installation script
+./setup.sh
 ```
+
+### 2. Activate Environment
+```bash
+source venv/bin/activate
+```
+
+### 3. Run Analysis
+```bash
+python scripts/run_cv.py \
+  -m models/baseline_fda+advamed-88k_64neurons_fc.ckpt \
+  -d /path/to/your/cdmam/data
+```
+
+### 4. Deactivate When Done
+```bash
+deactivate
+```
+
+## System Requirements
+
+- **OS**: Ubuntu 20.04+, Debian 11+, Linux Mint 21+
+- **Python**: 3.10 or higher
+- **RAM**: 16GB minimum
+- **GPU**: NVIDIA GPU with CUDA 11.7+ (optional but recommended)
+- **Disk**: 10GB free space
 
 <!--`pip install tensorflow[and-cuda]==2.15.` -->
 <!--`pip install image-classifiers==0.2.2` -->
