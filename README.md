@@ -118,7 +118,7 @@ deactivate
 - **OS**: Ubuntu 20.04+, Debian 11+, Linux Mint 21+
 - **Python**: 3.10 or higher
 - **RAM**: 16GB minimum
-- **GPU**: NVIDIA GPU with CUDA 11.7+ (RTX Titan [Turing TU102] or newer NVIDIA GPUs)
+- **GPU**: NVIDIA GPU with CUDA 11.7+ (RTX Titan [Turing (20-series) TU102 core] or newer)
 - **Disk**: 10GB free space
 
 <!--`pip install tensorflow[and-cuda]==2.15.` -->
