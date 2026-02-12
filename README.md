@@ -6,7 +6,7 @@ Assuming that imaging  data has been collected (18 DBT scans of the CDMAM assemb
 ```bash
 python3 extract_cdmam_rois.py -ctr_slc <slc_number> <path_to_dicom_files> -m "(x_A, y_A, x_B, y_B, x_C, y_C, x_D, y_D)"
 ```
-where `<slc_number>` is the DBT plane in focus with **numbering starting from one** [i.e. the same as in ImageJ viewer], `(x_A, y_A, x_B, y_B, x_C, y_C, x_D, y_D)` are the CDMAM grid outer rectangle corner coordinates in pixels as highlighted (red dots) in the diagram below.
+where `<slc_number>` is the DBT plane in focus with **numbering starting from one** [i.e. the same as in ImageJ], `(x_A, y_A, x_B, y_B, x_C, y_C, x_D, y_D)` are the CDMAM grid outer rectangle corner coordinates in pixels as highlighted (red dots) in the diagram below.
 
 <img src="images/cdmam_corner_markings.png" alt="Alt Text" style="width:45%;">
 
