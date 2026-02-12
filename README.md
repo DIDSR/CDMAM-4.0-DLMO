@@ -90,7 +90,7 @@ python3 plot_pc_vs_nroi_all.py -f <cv_results_pmma_50mm.txt cv_results_pmma_40mm
 ```bash
 # Clone repository
 git clone https://github.com/DIDSR/CDMAM-4.0-DLMO.git
-cd cdmam-rst
+cd CDMAM-4.0-DLMO
 
 # Run installation script
 ./setup.sh
