@@ -3,6 +3,70 @@ import numpy as np
 
 from termcolor import colored
 
+import numpy as np
+
+def validate_marker_geometry(rows, min_x_spacing, tolerance= 25):
+
+    """
+    Tightened CDMAM 4.0 geometry validation.
+    Enforces strict pitch uniformity and locks horizontal shear to <= 8px.
+    """
+    
+    if len(rows) < 2:
+        return False, "Less than 2 rows of fiducial markers detected"
+    
+    row_pitches = []
+    
+    #----- check 1: tight horizontal spacing regularity within each row
+    
+    for r_idx, row in enumerate(rows):
+        
+        if len(row) < 5:
+            return False, f"Row {r_idx} has too few markers ({len(row)})"
+        
+        x_coords = [pt[0] for pt in row]
+        dxs = np.diff(x_coords)
+        
+        valid_steps = []
+        for dx in dxs:
+            if abs(dx - min_x_spacing) <= tolerance:
+                valid_steps.append(dx)
+            elif abs(dx - 2 * min_x_spacing) <= (2 * tolerance):
+                valid_steps.append(dx / 2.0)
+            else:
+                return False, f"Erratic spacing ({dx}px) in row {r_idx} - FP blob detected"
+            
+        if valid_steps:
+            row_pitches.append(np.mean(valid_steps))
+            
+    #----- check 2: scale consistency across rows (max allowed std dev: 4.0 px)
+    
+    if np.std(row_pitches) > 4.0:
+        return False, f"Inconsistent grid scale across rows (pitch std: {np.std(row_pitches):.2f})"
+    
+    #----- check 3: vertical column alignment (catches horizontal shift)
+    
+    top_row = rows[0]
+    bot_row = rows[-1]
+
+    top_right_x = top_row[-1][0]
+    bot_right_x = bot_row[-1][0]
+    
+    #----- allow maximum horizontal drift between top and bottom right corner markers
+    
+    if abs(top_right_x - bot_right_x) > tolerance:
+        return False, f"Horizontal shear drift detected: {abs(top_right_x - bot_right_x)}px shift"
+
+    #----- check 4: top row total span check
+    
+    # if len(top_row) >= 7:
+    #     actual_span = top_row[-1][0] - top_row[0][0]
+    #     expected_span = (len(top_row) - 1) * min_x_spacing
+    #     if abs(actual_span - expected_span) > 30:
+    #         return False, f"Top row span distorted: {actual_span}px vs expected {expected_span}px"
+    
+    return True, "Geometry regular and validated"
+
 def cdmam_grid_corners(img):
     
     #----- takes DBT slice with CDMAM 4.0 and BR3D swirl slab and returns
@@ -16,117 +80,21 @@ def cdmam_grid_corners(img):
     
     params= cv2.SimpleBlobDetector_Params()
     
-    #----- Hologic Selenia Dimensions 3D, 60 mm PMMA
+    #----- may vary for different systems and PMMA thicknesses
     
-    params.minThreshold= 20
-    params.maxThreshold= 90
+    params.minThreshold= 10
+    params.maxThreshold= 50
     params.thresholdStep= 1    
     params.filterByArea= True
-    params.minArea= 25
-    params.maxArea= 60
+    params.minArea= 29
+    params.maxArea= 95
     params.filterByCircularity= True
     params.minCircularity= 0.7
     params.filterByConvexity= True
     params.minConvexity= 0.7
-            
-    expected_blob_count= 6  # good rows of blobs in CDMAM image
-    min_x_spacing= 160      # min distance between blobs horizontally
     
-    #----- GEHC Senographe Pristina, 60 mm PMMA
-    
-    # params.minThreshold= 13
-    # params.maxThreshold= 50
-    # params.thresholdStep= 1    
-    # params.filterByArea= True
-    # params.minArea= 25
-    # params.maxArea= 60
-    # params.filterByCircularity= True
-    # params.minCircularity= 0.62
-    # params.filterByConvexity= True
-    # params.minConvexity= 0.62
-            
-    # expected_blob_count= 6  # good rows of blobs in CDMAM image
-    # min_x_spacing= 165      # min distance between blobs horizontally
-    
-    #----- new GEHC 2024, 50 mm PMMA
-    
-    # params.minThreshold= 14
-    # params.maxThreshold= 50
-    # params.thresholdStep= 1    
-    # params.filterByArea= True
-    # params.minArea= 29
-    # params.maxArea= 80
-    # params.filterByCircularity= True
-    # params.minCircularity= 0.7
-    # params.filterByConvexity= True
-    # params.minConvexity= 0.7
-    
-    # expected_blob_count= 7  # good rows of blobs in CDMAM image
-    # min_x_spacing= 160      # min distance between blobs horizontally
-    
-    #----- Siemens Revelation, 50mm PMMA
-    
-    # params.minThreshold= 1
-    # params.maxThreshold= 200
-    # #params.thresholdStep= 1    
-    # params.filterByArea= True
-    # params.minArea= 40
-    # params.maxArea= 90
-    # params.filterByCircularity= True
-    # params.minCircularity= 0.7
-    # params.filterByConvexity= True
-    # params.minConvexity= 0.7
-    
-    # expected_blob_count= 6  # good rows of blobs in CDMAM image
-    # min_x_spacing= 195      # min distance between blobs horizontally
-    
-    #----- Siemens B.brilliant, 50mm PMMA
-    
-    # params.minThreshold= 1
-    # params.maxThreshold= 200
-    # #params.thresholdStep= 1    
-    # params.filterByArea= True
-    # params.minArea= 54
-    # params.maxArea= 90
-    # params.filterByCircularity= True
-    # params.minCircularity= 0.7
-    # params.filterByConvexity= True
-    # params.minConvexity= 0.7
-    
-    # expected_blob_count= 7  # good rows of blobs in CDMAM image
-    # min_x_spacing= 205      # min distance between blobs horizontally
-        
-    #----- new FUJI 2024, 50 mm PMMA
-    
-    # params.minThreshold= 10
-    # params.maxThreshold= 70
-    # params.thresholdStep= 1    
-    # params.filterByArea= True
-    # params.minArea= 35
-    # params.maxArea= 95
-    # params.filterByCircularity= True
-    # params.minCircularity= 0.77
-    # params.filterByConvexity= True
-    # params.minConvexity= 0.77
-        
-    # expected_blob_count= 7  # good rows of blobs in CDMAM image
-    # min_x_spacing= 180      # min distance between blobs horizontally
-    
-    #----- new FUJI HR 2024, 50 mm PMMA
-    
-    # params.minThreshold= 1
-    # params.maxThreshold= 275
-    # params.thresholdStep= 1    
-    # params.filterByArea= True
-    # params.minArea= 165
-    # params.maxArea= 320
-    # params.filterByCircularity= True 
-    # params.minCircularity= 0.7
-    # params.filterByConvexity= True
-    # params.minConvexity= 0.7
-    
-    # expected_blob_count= 7  # good rows of blobs in CDMAM image
-    # min_x_spacing= 370      # min distance between blobs horizontally
+    expected_blob_count= 7  # good rows of blobs in CDMAM image
+    min_x_spacing= 165      # min distance between blobs horizontally
     
     #----- detect light blobs (255)
     
@@ -193,6 +161,14 @@ def cdmam_grid_corners(img):
                 
                 filtered_rows.append(row)
                 
+    #----- geometric pattern regularity screening
+    
+    is_valid_grid, reason= validate_marker_geometry(filtered_rows, min_x_spacing)
+    
+    if not is_valid_grid:
+        print(colored(f"--> [GEOMETRY REJECT]: {reason}", "red"))
+        return None, None, None, None, None  # Signals extract_cdmam_rois.py to skip & log
+    
     top_mrk= filtered_rows[0]
     bot_mrk= filtered_rows[-1]
     

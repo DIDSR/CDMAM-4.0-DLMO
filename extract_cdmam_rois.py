@@ -16,7 +16,7 @@ from pydicom.errors import InvalidDicomError
 
 #----- ***user***: edit the base filename for ROIs
 
-base_str= 'dbt_system_name_50mm_pmma'
+base_str= 'dbt_system_name_20mm_pmma'
 
 #----- check if 'roi_img' subfolder exists, if not create it
 
